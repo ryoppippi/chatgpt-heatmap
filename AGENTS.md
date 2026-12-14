@@ -10,28 +10,27 @@ ChatGPT Heatmap - A web app that visualizes ChatGPT conversation history as an i
 
 ```bash
 # Development
-pnpm dev                    # Start dev server at http://localhost:3000
-pnpm build                  # Build for production
-pnpm lint                   # Run ESLint
-pnpm format                 # Fix linting issues
-pnpm test                   # Run Vitest tests
-pnpm test -- filename       # Run specific test file
+bun run dev                 # Start dev server at http://localhost:3000
+bun run build               # Build for production
+bun run lint                # Run ESLint
+bun run format              # Fix linting issues
+bun run test                # Run Vitest tests
+bun run test filename       # Run specific test file
 ```
 
 ## Architecture
 
 ### State Management
 
-Uses Jotai for atomic state management. Main atoms are in `/lib/atom/`:
+Uses Jotai for atomic state management. Shared atoms are in `/lib/atom.ts`:
 
 - `conversationsAtom` - Stores parsed conversation data
-- `fileInfoAtom` - Upload file metadata
-- `yearAtom` - Selected year for heatmap view
+- `selectedDayAtom` - Day clicked on the heatmap
 
 ### Data Flow
 
 1. User uploads `conversations.json` via dropzone in `/app/form.tsx`
-2. File is parsed and validated using Zod schemas in `/lib/schema.ts`
+2. File is parsed and validated by `/lib/validation.ts` against Zod schemas in `/lib/schema.ts`
 3. Data stored in Jotai atoms
 4. Heatmap component (`/app/activity-heatmap.tsx`) subscribes to atoms and renders visualization using @nivo/calendar
 
@@ -53,6 +52,6 @@ Validation is handled in `/lib/validation.ts` using zod-mini's functional API fo
 ## Development Notes
 
 - Next.js 16 with App Router - all pages/components in `/app` directory
-- Tailwind CSS v4 with custom animations defined in `tailwind.config.ts`
-- React Compiler enabled (experimental) for optimizations
+- Tailwind CSS v4, configured in `/app/globals.css` (animations via `tailwindcss-animate`)
+- React Compiler enabled in `next.config.ts`
 - Pre-commit hooks run linting on staged files via Husky + lint-staged
